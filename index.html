@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DSP amp install in a 2023 Model 3 RWD</title>
-<meta name="description" content="Build log: mounting, inrush-limited penthouse power and a plug-in T-harness for a Match UP 10DSP MK2 in a 2023 Tesla Model 3 RWD.">
+<meta name="description" content="Build log: mounting, inrush-limited penthouse power, a plug-in T-harness and microphone tuning for a Match UP 10DSP MK2 in a 2023 Tesla Model 3 RWD.">
 <style>
 :root{
   --bg:#faf8f4; --text:#22201c; --muted:#6f6a61; --line:#e4dfd5; --accent:#b4451f; --link:#1f5fa8;
@@ -71,8 +71,8 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 <article>
     <p class="kicker">Car audio · DIY</p>
     <h1>Installing a DSP amplifier in a 2023 Model 3 RWD without cutting a single factory wire</h1>
-    <p class="lede">A Match UP 10DSP MK2 on a custom board in the trunk, penthouse power that doesn't trip low-voltage errors on wake-up, and a plug-in T-harness. Parts 1 and 2 of the build.</p>
-    <p class="byline">By <b>AlexAprm</b> · November 2026</p>
+    <p class="lede">A Match UP 10DSP MK2 on a custom board in the trunk, penthouse power that doesn't trip low-voltage errors on wake-up, a plug-in T-harness, and tuning by microphone. Parts 1 to 3 of the build.</p>
+    <p class="byline">By <b>AlexAprm</b> · November – December 2026</p>
 
     <div class="tldr">
       <p><b>TL;DR</b></p>
@@ -81,11 +81,12 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
         <li><b>DSP amp:</b> Match UP 10DSP MK2 (Audiotec Fischer), mounted on a carpeted plywood board in the rear quarter-panel cavity of the trunk, on three factory mounting points. Nothing cut or drilled.</li>
         <li><b>Power:</b> from the penthouse (under the rear seat), fused. A <b>1&nbsp;Ω / 100&nbsp;W resistor</b> limits the inrush current when the car wakes up; an <b>80&nbsp;A solid-state relay</b> then bypasses the resistor. Without this the car throws a string of electrical errors.</li>
         <li><b>Signal:</b> a home-made T-harness that plugs in between factory connectors <code>X171</code>, <code>X175</code>, <code>X936</code> and <code>X053</code>. Fully reversible. Pinout table below.</li>
-        <li><b>Status:</b> wiring is essentially done; final assembly and DSP tuning are next.</li>
+        <li><b>Tuning:</b> factory equalisation removed at the DSP inputs, crossovers and phase set by microphone at the driver's head. With all speakers playing the response is within about ±3&nbsp;dB from 180&nbsp;Hz to 3&nbsp;kHz.</li>
+        <li><b>Status:</b> installed, tuned and playing. Only loudness compensation is left.</li>
       </ul>
     </div>
 
-    <p>Heads-up: this is a multi-part build and I don't know how many parts there will be. I work on it when I have free time, and there isn't much of that. This post combines the first two parts.</p>
+    <p>Heads-up: this is a multi-part build and I don't know how many parts there will be. I work on it when I have free time, and there isn't much of that. This post combines the first three parts.</p>
 
     <h3>The plan</h3>
     <ol>
@@ -94,7 +95,7 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
       <li>Run wiring to the speakers and to the MCU audio signals</li>
       <li>Tune the DSP</li>
     </ol>
-    <p>Steps 1–3 are covered here. Step 4 will be its own post.</p>
+    <p>All four steps are covered here.</p>
 
     <h2>1. Mounting the DSP</h2>
     <p>My car has no factory amplifier and no subwoofer, so the cavity behind the trunk side trim (rear quarter panel) is empty. There's plenty of room and no trim needs to be cut.</p>
@@ -269,6 +270,67 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
     <p>My plan is to end the harness in <b>two separate connectors, inputs and outputs</b>. Plug them into each other and the DSP is bypassed completely (car back to stock sound, handy for troubleshooting or service visits); it also lets me disconnect the outputs on their own.</p>
     <p>The connector I ordered for that still hasn't arrived, so I've nearly made peace with buying loose pins and populating the DSP's own plug directly — it's an ordinary Molex. Amazon promises the pins tomorrow.</p>
 
+    <h2>4. Tuning the DSP</h2>
+    <p>The speakers are Focal's Tesla series throughout, with tweeters now driven for the first time. Tuning was done in Audiotec Fischer's DSP PC-Tool, with a measurement microphone on the AMI interface and pink noise played from a USB stick.</p>
+
+    <h3>Before connecting any speaker</h3>
+    <ol>
+      <li><b>Mute every output.</b></li>
+      <li>Set up the inputs, the outputs and the routing between them.</li>
+      <li><b>Set the tweeter high-pass first.</b> Without it the full signal reaches the tweeters and kills them. At this stage the crossover frequencies are educated guesses.</li>
+      <li>Inside the DSP, move the jumper for input channels G and H (the midbass feeds) to extend their input range. Without that those inputs overload.</li>
+      <li>Play pink noise at full volume and turn each input level control up until the LED goes red, then back off a little.</li>
+    </ol>
+
+    <h3>Letting an AI assistant drive the tuning software</h3>
+    <p>From here on I handed the work to Claude Code. It read the DSP software's interface and manuals, got the speaker data and where each speaker sits, and then operated PC-Tool itself: analysing the incoming signal, setting filters and running the microphone measurements. I stayed in the car, moved the microphone and decided when things were good enough.</p>
+
+    <h3>What the Tesla actually sends</h3>
+    <p>The MCU does a lot of processing for the stock speakers, and all of it has to be undone before new speakers can sound right.</p>
+    <div class="tbl"><table>
+      <tr><th>MCU channel</th><th>Band it carries</th><th>Factory shaping found</th></tr>
+      <tr><td>Front dash (mid)</td><td class="n">200 Hz – 20 kHz</td><td>About 12 dB dip at 1–3 kHz, about 15 dB rise towards 16 kHz. The highs were pushed through the mids, since the tweeters were never driven.</td></tr>
+      <tr><td>Front door (low)</td><td class="n">45 – 400 Hz</td><td>Peak at 80–100 Hz, far hotter than the mid channel</td></tr>
+      <tr><td>Rear</td><td class="n">160 Hz up</td><td>Hump at 400–630 Hz, scoop at 1.6–4 kHz</td></tr>
+      <tr><td>Centre</td><td class="n">315 Hz up</td><td>Dip at 2.5–4 kHz, extra level above 12 kHz</td></tr>
+    </table></div>
+    <p>These curves were flattened with equalisation at the DSP inputs. Left and right matched within about 1&nbsp;dB, so one correction per pair was enough. For a while I thought I'd have to mix front signal into the rears to fill in their missing midrange; in the end that wasn't needed.</p>
+    <p>One routing lesson: the door midbasses must be fed from the MCU's door channel. Fed from the dash channel they play almost no bass, because there is none in that signal.</p>
+
+    <h3>Crossovers</h3>
+    <div class="tbl"><table>
+      <tr><th>Speaker</th><th>High-pass</th><th>Low-pass</th><th>Gain</th></tr>
+      <tr><td>Tweeters</td><td class="n">3237 Hz, 24 dB/oct</td><td>–</td><td class="n">0 dB</td></tr>
+      <tr><td>Dash mids</td><td class="n">180 Hz, 24 dB/oct</td><td class="n">3237 Hz, 24 dB/oct</td><td class="n">0 dB</td></tr>
+      <tr><td>Door midbass</td><td>–</td><td class="n">350 Hz, 24 dB/oct</td><td class="n">−5 dB</td></tr>
+      <tr><td>Rears</td><td class="n">150 Hz, 12 dB/oct</td><td>–</td><td class="n">−4 dB</td></tr>
+      <tr><td>Centre</td><td class="n">300 Hz, 12 dB/oct</td><td>–</td><td class="n">−4 dB</td></tr>
+    </table></div>
+    <p>The first guess was 300&nbsp;Hz for both the mid high-pass and the midbass low-pass. The microphone showed a 12&nbsp;dB hole at 150–280&nbsp;Hz: the MCU's door channel fades out above 200&nbsp;Hz, so nothing was covering that range. Letting the two overlap (mids down to 180&nbsp;Hz, midbass up to 350&nbsp;Hz) closed it.</p>
+
+    <h3>Joining midbass and mids</h3>
+    <ul>
+      <li><b>Polarity.</b> With normal polarity there was a deep notch at 200&nbsp;Hz on the left side. Inverting the midbass removed it. Both door woofers are inverted so they stay in phase with each other.</li>
+      <li><b>Phase.</b> The mids were tried at 0°, 90° and 270°; 270° gave a smooth join from 125 to 350&nbsp;Hz. The tweeters were shifted together with the mids so their own crossover stayed intact.</li>
+      <li><b>Time alignment.</b> PC-Tool measures the delays itself: one button, a click track from the USB stick, microphone at head position.</li>
+    </ul>
+
+    <h3>Equalisation, centre and rears</h3>
+    <p>About five measurement sessions followed: single speakers, pairs, then everything together. The front speakers on their own already tracked the target curve within a few dB after modest cuts between 400&nbsp;Hz and 1&nbsp;kHz on the mids.</p>
+    <p>With all speakers playing there was still a hump of up to 10&nbsp;dB at 250–900&nbsp;Hz. It came from the centre and the rears, not the fronts. The centre was also carrying bass down to 45&nbsp;Hz. High-passing them, cutting 400–800&nbsp;Hz and dropping their level by 4&nbsp;dB took the hump out.</p>
+
+    <h3>Result</h3>
+    <div class="tbl"><table>
+      <tr><th>Range</th><th>Before</th><th>After</th></tr>
+      <tr><td class="n">40 – 125 Hz</td><td>level with the lower mids</td><td>0 to +8 dB</td></tr>
+      <tr><td class="n">150 – 280 Hz</td><td>hole, about 12 dB down</td><td>−3 to 0 dB</td></tr>
+      <tr><td class="n">350 – 900 Hz</td><td>hump, 8–10 dB up</td><td>−3 to 0 dB</td></tr>
+      <tr><td class="n">1 – 3 kHz</td><td>8–10 dB below the hump</td><td>−3 to 0 dB</td></tr>
+      <tr><td class="n">4 – 10 kHz</td><td>falling away</td><td>−5 to −10 dB, a gentle downward slope</td></tr>
+    </table></div>
+    <p>Measured with pink noise and a calibrated microphone at the driver's head, all speakers playing. Two narrow notches remain near 160 and 330&nbsp;Hz; those are the cabin at one microphone position and not worth chasing. The measurements agree with what I hear: it sounds amazing.</p>
+    <p>I also saved a preset with no tuning and no tweeters, to switch back and hear where it started. The difference is enormous. It would be interesting to compare against the factory speakers too, and not only the Focals, but I'm not putting those back.</p>
+
     <h2>Parts list</h2>
     <div class="tbl"><table>
       <tr><th>Part</th><th>Notes</th></tr>
@@ -282,15 +344,18 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
       <tr><td>2 × “speaker activation” harnesses</td><td>Donors for all four T-connector pairs: X171, X175, X936 and X053 (two different car revisions)</td></tr>
       <tr><td>Speaker wire, cloth harness tape, zip ties</td><td>All audio pairs twisted</td></tr>
       <tr><td>Molex pins for the DSP plug</td><td>On the way</td></tr>
+      <tr><td>Focal Tesla-series speakers</td><td>All positions, including the tweeters</td></tr>
+      <tr><td>Audiotec Fischer AMI interface + measurement microphone</td><td>For the tuning; microphone calibration file loaded in PC-Tool</td></tr>
     </table></div>
 
     <h2>What's next</h2>
-    <p>That's pretty much it for the wiring. What's left is to put everything together for good, and then the fun part: tuning. I'll post that as a follow-up.</p>
+    <p>The build is done. The one thing left is fine loudness compensation, so the balance holds at low volume as well.</p>
 </article>
 </main>
 <footer class="src">Combined and translated from the original Russian build log on DRIVE2:
 <a href="https://www.drive2.ru/l/747983467798608061/">part 1</a> (14 Nov 2026) ·
-<a href="https://www.drive2.ru/l/748871048560133353/">part 2</a> (25 Nov 2026). Click any photo to enlarge.</footer>
+<a href="https://www.drive2.ru/l/748871048560133353/">part 2</a> (25 Nov 2026) ·
+<a href="https://www.drive2.ru/l/749493097263546882/">part 3</a> (3 Dec 2026). Click any photo to enlarge.</footer>
 <div id="lb"><img alt=""></div>
 <script>
 var lb=document.getElementById('lb'),li=lb.querySelector('img');
