@@ -281,6 +281,14 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
       <li>Inside the DSP, move the jumper for input channels G and H (the midbass feeds) to extend their input range. Without that those inputs overload.</li>
       <li>Play pink noise at full volume and turn each input level control up until the LED goes red, then back off a little.</li>
     </ol>
+    <div class="pair">
+      <figure><img src="img/16.jpg" alt="PC-Tool input routing screen"><figcaption>Input mapping</figcaption></figure>
+      <figure><img src="img/17.jpg" alt="PC-Tool output routing screen"><figcaption>Output mapping</figcaption></figure>
+    </div>
+    <div class="pair">
+      <figure><img src="img/18.jpg" alt="Tweeter high-pass filter at 3237 Hz in PC-Tool"><figcaption>Tweeter crossover. It has to be set twice, once per side</figcaption></figure>
+      <figure><img src="img/19.jpg" alt="Advanced Gain Setup dialog with input sensitivities"><figcaption>Input sensitivity</figcaption></figure>
+    </div>
 
     <h3>Letting an AI assistant drive the tuning software</h3>
     <p>From here on I handed the work to Claude Code. It read the DSP software's interface and manuals, got the speaker data and where each speaker sits, and then operated PC-Tool itself: analysing the incoming signal, setting filters and running the microphone measurements. I stayed in the car, moved the microphone and decided when things were good enough.</p>
@@ -295,6 +303,14 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
       <tr><td>Centre</td><td class="n">315 Hz up</td><td>Dip at 2.5–4 kHz, extra level above 12 kHz</td></tr>
     </table></div>
     <p>These curves were flattened with equalisation at the DSP inputs. Left and right matched within about 1&nbsp;dB, so one correction per pair was enough. For a while I thought I'd have to mix front signal into the rears to fill in their missing midrange; in the end that wasn't needed.</p>
+    <div class="pair">
+      <figure><img src="img/20.jpg" alt="Input equalisation curve for the midbass channels"><figcaption>Final compensation for the midbass channels</figcaption></figure>
+      <figure><img src="img/21.jpg" alt="Input equalisation curve for the dash mids"><figcaption>Compensation for the mids. Look how much treble was in there</figcaption></figure>
+    </div>
+    <div class="pair">
+      <figure><img src="img/22.jpg" alt="Input equalisation curve for the centre channel"><figcaption>Compensation for the centre speaker</figcaption></figure>
+      <figure><img src="img/23.jpg" alt="Input equalisation curve for the rear channels"><figcaption>Rear door speakers: highs boosted here too, and for some reason almost all the midrange cut</figcaption></figure>
+    </div>
     <p>One routing lesson: the door midbasses must be fed from the MCU's door channel. Fed from the dash channel they play almost no bass, because there is none in that signal.</p>
 
     <h3>Crossovers</h3>
@@ -314,10 +330,19 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
       <li><b>Phase.</b> The mids were tried at 0°, 90° and 270°; 270° gave a smooth join from 125 to 350&nbsp;Hz. The tweeters were shifted together with the mids so their own crossover stayed intact.</li>
       <li><b>Time alignment.</b> PC-Tool measures the delays itself: one button, a click track from the USB stick, microphone at head position.</li>
     </ul>
+    <figure class="wide"><img src="img/24.jpg" alt="PC-Tool time alignment page with distances and phase for every output"><figcaption>Delay settings</figcaption></figure>
+    <div class="pair">
+      <figure><img src="img/25.jpg" alt="Midbass output filter and polarity settings"><figcaption>Midbass: crossover and phase</figcaption></figure>
+      <figure><img src="img/26.jpg" alt="Front mid output filter, equaliser and phase settings"><figcaption>Front mids: crossover, equaliser and phase</figcaption></figure>
+    </div>
 
     <h3>Equalisation, centre and rears</h3>
     <p>About five measurement sessions followed: single speakers, pairs, then everything together. The front speakers on their own already tracked the target curve within a few dB after modest cuts between 400&nbsp;Hz and 1&nbsp;kHz on the mids.</p>
     <p>With all speakers playing there was still a hump of up to 10&nbsp;dB at 250–900&nbsp;Hz. It came from the centre and the rears, not the fronts. The centre was also carrying bass down to 45&nbsp;Hz. High-passing them, cutting 400–800&nbsp;Hz and dropping their level by 4&nbsp;dB took the hump out.</p>
+    <div class="pair">
+      <figure><img src="img/27.jpg" alt="Centre output filter and equaliser settings"><figcaption>Centre speaker</figcaption></figure>
+      <figure><img src="img/28.jpg" alt="Rear output filter and equaliser settings"><figcaption>Rears</figcaption></figure>
+    </div>
 
     <h3>Result</h3>
     <div class="tbl"><table>
